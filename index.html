@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸 מעקב תינוק</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── GIRL THEME (default) ── */
+:root {
+  --bg: #fff5f8;
+  --card: #ffffff;
+  --accent1: #ff85a1;
+  --accent1-light: #ffe0e9;
+  --accent1-mid: #ffb3c6;
+  --accent1-gradient: linear-gradient(135deg, #ff85a1 0%, #ffb3c6 50%, #ffc8d8 100%);
+  --header-shadow: rgba(255,133,161,0.3);
+  --bg-blob1: rgba(255,133,161,0.12);
+  --bg-blob2: rgba(116,185,232,0.1);
+  --deco: "🌸 ♡ 🌙 ♡ ⭐ ♡ 🌸";
+  --avatar-emoji: "👧";
+
+  --blue: #74b9e8;
+  --blue-light: #ddf0ff;
+  --blue-mid: #a8d4f5;
+  --green: #6bcf8a;
+  --green-light: #d8f5e2;
+  --green-mid: #a3e4b5;
+  --lavender: #b39ddb;
+  --text: #3d2c35;
+  --text-mid: #9e7b8a;
+  --text-light: #c4a8b4;
+  --shadow-card: 0 2px 16px rgba(0,0,0,0.06);
+  --r: 20px; --r-sm: 14px; --r-xs: 10px;
+}
+/* ── BOY THEME ── */
+body.boy {
+  --bg: #f0f7ff;
+  --accent1: #4da6ff;
+  --accent1-light: #d6eaff;
+  --accent1-mid: #90c7ff;
+  --accent1-gradient: linear-gradient(135deg, #4da6ff 0%, #74b9e8 50%, #a8d4f5 100%);
+  --header-shadow: rgba(77,166,255,0.3);
+  --bg-blob1: rgba(77,166,255,0.1);
+  --bg-blob2: rgba(107,207,138,0.08);
+  --text: #1a2d3d;
+  --text-mid: #5a7a9e;
+  --text-light: #9ab8d4;
+}
+
+body {
+  font-family: 'Heebo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  background-image:
+    radial-gradient(circle at 15% 10%, var(--bg-blob1) 0%, transparent 40%),
+    radial-gradient(circle at 85% 80%, var(--bg-blob2) 0%, transparent 40%);
+  transition: background 0.4s, color 0.4s;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--accent1-gradient);
+  padding: 18px 24px 22px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 4px 20px var(--header-shadow);
+  transition: background 0.4s, box-shadow 0.4s;
+}
+.header-inner { display: flex; align-items: center; justify-content: space-between; max-width: 860px; margin: 0 auto; }
+.header-left { display: flex; align-items: center; gap: 12px; }
+.baby-avatar { width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,0.35); border: 2.5px solid rgba(255,255,255,0.7); display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+.baby-name { font-family: 'Pacifico', cursive; font-size: 18px; color: white; text-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+.baby-age { font-size: 12px; color: rgba(255,255,255,0.85); margin-top: 2px; }
+.header-time { font-size: 11px; color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; }
+
+/* ── ALERT BANNER ── */
+.alert-banner {
+  display: none; margin-bottom: 16px;
+  border-radius: var(--r-sm);
+  padding: 14px 18px;
+  font-size: 14px; font-weight: 500;
+  align-items: center; gap: 10px;
+  animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.alert-banner.show { display: flex; }
+.alert-banner.feed-alert { background: #fff3cd; border: 2px solid #ffd166; color: #7a5c00; }
+.alert-banner.diaper-alert { background: #d8f5e2; border: 2px solid var(--green-mid); color: #1a6b3a; }
+.alert-icon { font-size: 22px; flex-shrink: 0; }
+.alert-text { flex: 1; }
+.alert-dismiss { background: none; border: none; cursor: pointer; font-size: 18px; color: inherit; opacity: 0.5; padding: 2px 6px; border-radius: 6px; }
+.alert-dismiss:hover { opacity: 1; }
+
+main { max-width: 860px; margin: 0 auto; padding: 20px 16px 90px; }
+
+/* ── ACTIVE TIMER ── */
+#active-timer { display: none; background: linear-gradient(135deg, var(--blue-light), #f0f8ff); border: 2px solid var(--blue-mid); border-radius: var(--r); padding: 18px 22px; margin-bottom: 20px; align-items: center; justify-content: space-between; box-shadow: var(--shadow-card); }
+#active-timer.show { display: flex; }
+.timer-title { font-size: 14px; font-weight: 600; color: var(--blue); }
+.timer-start-txt { font-size: 12px; color: var(--text-mid); margin-top: 3px; }
+#timer-display { font-size: 32px; font-weight: 300; color: var(--blue); letter-spacing: 3px; font-variant-numeric: tabular-nums; }
+.stop-btn { background: var(--blue); color: white; border: none; border-radius: var(--r-xs); padding: 10px 20px; font-family: 'Heebo', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: 0 3px 10px rgba(116,185,232,0.4); transition: transform 0.1s; }
+.stop-btn:hover { transform: scale(1.03); }
+
+/* ── QUICK BUTTONS ── */
+.quick-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+.quick-btn { border: none; border-radius: var(--r); padding: 20px 12px 16px; cursor: pointer; text-align: center; transition: transform 0.15s, box-shadow 0.15s; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; overflow: hidden; }
+.quick-btn:hover { transform: translateY(-3px); }
+.quick-btn:active { transform: scale(0.97); }
+.quick-btn.feed { background: linear-gradient(145deg, var(--accent1-mid), var(--accent1-light)); box-shadow: 0 4px 16px rgba(77,166,255,0.2); }
+.quick-btn.sleep { background: linear-gradient(145deg, #b3d9f5, #ddf0ff); box-shadow: 0 4px 16px rgba(116,185,232,0.25); }
+.quick-btn.diaper { background: linear-gradient(145deg, #9ee6b4, #d8f5e2); box-shadow: 0 4px 16px rgba(107,207,138,0.25); }
+.quick-btn .qicon { font-size: 34px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); }
+.quick-btn .qlabel { font-size: 14px; font-weight: 600; color: var(--text); }
+.quick-btn .qsub { font-size: 11px; color: var(--text-mid); background: rgba(255,255,255,0.6); padding: 2px 8px; border-radius: 10px; }
+/* alert dot */
+.quick-btn .alert-dot { position: absolute; top: 10px; left: 10px; width: 10px; height: 10px; border-radius: 50%; background: #ff4d6d; border: 2px solid white; display: none; }
+.quick-btn .alert-dot.show { display: block; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.3);opacity:0.7} }
+
+/* ── SECTION TITLE ── */
+.section-title { font-size: 13px; font-weight: 600; color: var(--text-mid); letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+.section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to left, transparent, var(--accent1-mid)); }
+
+/* ── SUMMARY ── */
+.summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
+.summary-card { background: var(--card); border-radius: var(--r); padding: 18px 14px; text-align: center; box-shadow: var(--shadow-card); border: 1.5px solid transparent; transition: transform 0.15s; }
+.summary-card:hover { transform: translateY(-2px); }
+.summary-card.feed { border-color: var(--accent1-mid); }
+.summary-card.sleep { border-color: var(--blue-mid); }
+.summary-card.diaper { border-color: var(--green-mid); }
+.summary-icon { font-size: 22px; margin-bottom: 6px; }
+.summary-num { font-size: 32px; font-weight: 300; line-height: 1; }
+.summary-card.feed .summary-num { color: var(--accent1); }
+.summary-card.sleep .summary-num { color: var(--blue); }
+.summary-card.diaper .summary-num { color: var(--green); }
+.summary-label { font-size: 11px; color: var(--text-mid); margin-top: 4px; font-weight: 500; }
+
+/* ── LOG ── */
+.log-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+.log-item { background: var(--card); border-radius: var(--r-sm); padding: 14px 16px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-card); border-right: 4px solid transparent; animation: popIn 0.25s cubic-bezier(0.34,1.56,0.64,1); transition: transform 0.12s; }
+.log-item:hover { transform: translateX(-2px); }
+.log-item.feed { border-right-color: var(--accent1); }
+.log-item.sleep { border-right-color: var(--blue); }
+.log-item.diaper { border-right-color: var(--green); }
+@keyframes popIn { from{opacity:0;transform:scale(0.95) translateY(-6px)} to{opacity:1;transform:none} }
+.log-dot { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.log-dot.feed { background: var(--accent1-light); }
+.log-dot.sleep { background: var(--blue-light); }
+.log-dot.diaper { background: var(--green-light); }
+.log-info { flex: 1; }
+.log-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.log-detail { font-size: 12px; color: var(--text-mid); margin-top: 3px; }
+.log-time { font-size: 11px; color: var(--text-light); flex-shrink: 0; background: #f8f0f3; padding: 3px 8px; border-radius: 10px; }
+.log-delete { background: none; border: none; cursor: pointer; color: var(--text-light); font-size: 14px; padding: 6px; border-radius: 8px; transition: all 0.1s; }
+.log-delete:hover { color: #ff4d6d; background: #ffe0e9; }
+
+.empty-state { text-align: center; padding: 40px 20px; }
+.empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-msg { font-size: 15px; color: var(--text-mid); }
+.empty-sub { font-size: 13px; color: var(--text-light); margin-top: 6px; }
+
+/* ── MODAL ── */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(30,20,40,0.45); backdrop-filter: blur(4px); z-index: 200; align-items: flex-end; justify-content: center; }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--card); border-radius: var(--r) var(--r) 0 0; padding: 28px 24px 36px; width: 100%; max-width: 520px; box-shadow: 0 -8px 40px rgba(0,0,0,0.15); animation: slideUp 0.25s cubic-bezier(0.34,1.2,0.64,1); }
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:none} }
+.modal-handle { width: 40px; height: 4px; background: #e8d5dc; border-radius: 2px; margin: 0 auto 20px; }
+.modal-title { font-family: 'Pacifico', cursive; font-size: 20px; color: var(--text); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--text-mid); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px; display: block; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+input[type="time"], input[type="number"], input[type="text"], input[type="email"] { width: 100%; padding: 12px 14px; border: 2px solid #f0e0e8; border-radius: var(--r-xs); font-family: 'Heebo', sans-serif; font-size: 15px; color: var(--text); background: #fff8fb; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+input:focus { border-color: var(--accent1); box-shadow: 0 0 0 3px rgba(255,133,161,0.15); }
+.btn-row { display: flex; gap: 10px; margin-top: 22px; }
+.btn-primary { flex: 1; padding: 14px; border: none; border-radius: var(--r-xs); font-family: 'Heebo', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: transform 0.1s; color: white; }
+.btn-primary:hover { transform: scale(1.02); }
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary.feed-btn { background: linear-gradient(135deg, var(--accent1), #4da6ff); box-shadow: 0 4px 14px rgba(255,133,161,0.4); }
+.btn-primary.sleep-btn { background: linear-gradient(135deg, var(--blue), #4fa8e8); box-shadow: 0 4px 14px rgba(116,185,232,0.45); }
+.btn-primary.diaper-btn { background: linear-gradient(135deg, var(--green), #4db870); box-shadow: 0 4px 14px rgba(107,207,138,0.45); }
+.btn-primary.timer-btn { background: linear-gradient(135deg, var(--lavender), #9575cd); box-shadow: 0 4px 14px rgba(179,157,219,0.45); }
+.btn-cancel { padding: 14px 18px; background: #f8f0f3; border: 2px solid #f0e0e8; border-radius: var(--r-xs); font-family: 'Heebo', sans-serif; font-size: 15px; cursor: pointer; color: var(--text-mid); }
+.btn-cancel:hover { background: #f0e0e8; }
+
+/* ── CHIPS ── */
+.chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { padding: 8px 16px; border: 2px solid #f0e0e8; border-radius: 30px; font-size: 13px; cursor: pointer; background: #fff8fb; color: var(--text-mid); font-family: 'Heebo', sans-serif; font-weight: 500; transition: all 0.15s; }
+.chip.active { background: var(--accent1-light); border-color: var(--accent1); color: var(--accent1); }
+.chip.sleep-chip.active { background: var(--blue-light); border-color: var(--blue); color: var(--blue); }
+.chip.diaper-chip.active { background: var(--green-light); border-color: var(--green); color: var(--green); }
+
+/* ── GENDER SELECTOR ── */
+.gender-selector { display: flex; gap: 12px; margin-bottom: 24px; }
+.gender-btn { flex: 1; padding: 14px; border-radius: var(--r); border: 2.5px solid #f0e0e8; background: var(--card); cursor: pointer; font-family: 'Heebo', sans-serif; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; color: var(--text-mid); box-shadow: var(--shadow-card); }
+.gender-btn:hover { transform: translateY(-2px); }
+.gender-btn.girl { border-color: #ffb3c6; }
+.gender-btn.girl.active { background: linear-gradient(135deg, #ffe0e9, #ffb3c6); border-color: #ff85a1; color: #cc3366; }
+.gender-btn.boy { border-color: #a8d4f5; }
+.gender-btn.boy.active { background: linear-gradient(135deg, #ddf0ff, #a8d4f5); border-color: #4da6ff; color: #1a6fcc; }
+.gender-btn .g-icon { font-size: 24px; }
+
+/* ── CHARTS ── */
+.chart-wrap { background: var(--card); border-radius: var(--r); padding: 20px; margin-bottom: 14px; box-shadow: var(--shadow-card); }
+.chart-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 16px; }
+.bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 90px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bar { width: 100%; border-radius: 6px 6px 0 0; min-height: 4px; transition: height 0.4s; }
+.bar-label { font-size: 10px; color: var(--text-light); }
+.bar-val { font-size: 10px; color: var(--text-mid); font-weight: 600; }
+
+/* ── SETTINGS ── */
+.settings-section { background: var(--card); border-radius: var(--r); overflow: hidden; margin-bottom: 16px; box-shadow: var(--shadow-card); }
+.settings-row { padding: 16px 20px; border-bottom: 1px solid #fdf0f4; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.settings-row:last-child { border-bottom: none; }
+.settings-label { font-size: 14px; font-weight: 500; }
+.settings-sub { font-size: 12px; color: var(--text-mid); margin-top: 2px; }
+.settings-control { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.toggle { width: 48px; height: 26px; background: #e8d5dc; border-radius: 13px; position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
+.toggle.on { background: var(--accent1); }
+.toggle::after { content: ''; position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; top: 3px; right: 3px; transition: transform 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+.toggle.on::after { transform: translateX(-22px); }
+.hours-input { width: 60px; padding: 6px 10px; border: 2px solid #f0e0e8; border-radius: 8px; font-family: 'Heebo', sans-serif; font-size: 14px; text-align: center; }
+.hours-label { font-size: 12px; color: var(--text-mid); }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #f5e8ed; display: flex; padding: 8px 0 14px; z-index: 100; box-shadow: 0 -4px 20px rgba(255,133,161,0.1); }
+.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; padding: 6px 0; color: var(--text-light); font-family: 'Heebo', sans-serif; transition: all 0.15s; }
+.nav-btn.active { color: var(--accent1); }
+.nav-btn.active .nav-icon-wrap { background: var(--accent1-light); transform: scale(1.1); }
+.nav-icon-wrap { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.nav-icon { font-size: 20px; }
+.nav-label { font-size: 10px; font-weight: 600; letter-spacing: 0.3px; }
+
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+.deco-strip { text-align: center; font-size: 14px; letter-spacing: 6px; margin: 8px 0 20px; }
+body.girl .deco-strip { color: #f0b8c8; }
+body.boy .deco-strip { color: #90c7ff; }
+
+/* ── EMAIL JS PANEL ── */
+#emailjs-panel { display: none; }
+#emailjs-panel.open { display: block !important; }
+code { background: #f0e8f0; padding: 1px 5px; border-radius: 4px; font-size: 11px; color: #7a3a6a; }
+
+/* ── EMAIL VERIFIED BADGE ── */
+.email-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 3px 8px; border-radius: 10px; background: var(--green-light); color: #1a6b3a; border: 1px solid var(--green-mid); }
+</style>
+</head>
+<body class="girl">
+
+<header>
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="baby-avatar" id="baby-avatar">👶</div>
+      <div>
+        <div class="baby-name" id="header-name">התינוק שלי</div>
+        <div class="baby-age">2 חודשים ✨</div>
+      </div>
+    </div>
+    <div class="header-time" id="last-updated-text">עודכן עכשיו</div>
+  </div>
+</header>
+
+<main>
+  <!-- HOME TAB -->
+  <div class="tab-pane active" id="tab-home">
+    <div class="deco-strip" id="deco-strip">🌸 ♡ 🌙 ♡ ⭐ ♡ 🌸</div>
+
+    <!-- Alerts -->
+    <div class="alert-banner feed-alert" id="alert-feed">
+      <span class="alert-icon">🍼</span>
+      <span class="alert-text" id="alert-feed-text">לא האכלת כבר זמן רב!</span>
+      <button class="alert-dismiss" onclick="dismissAlert('feed')">✕</button>
+    </div>
+    <div class="alert-banner diaper-alert" id="alert-diaper">
+      <span class="alert-icon">🩲</span>
+      <span class="alert-text" id="alert-diaper-text">לא החלפת חיתול כבר זמן רב!</span>
+      <button class="alert-dismiss" onclick="dismissAlert('diaper')">✕</button>
+    </div>
+
+    <!-- Active timer -->
+    <div id="active-timer">
+      <div>
+        <div class="timer-title">😴 שינה פעילה</div>
+        <div class="timer-start-txt" id="timer-start-text">התחיל ב-</div>
+      </div>
+      <div id="timer-display">00:00</div>
+      <button class="stop-btn" onclick="stopSleep()">סיים ✓</button>
+    </div>
+
+    <!-- Quick buttons -->
+    <div class="quick-strip">
+      <button class="quick-btn feed" onclick="openModal('feed')">
+        <div class="alert-dot" id="dot-feed"></div>
+        <span class="qicon">🤱</span>
+        <span class="qlabel">האכלה</span>
+        <span class="qsub" id="last-feed-sub">הוסף</span>
+      </button>
+      <button class="quick-btn sleep" onclick="openModal('sleep')">
+        <span class="qicon">😴</span>
+        <span class="qlabel">שינה</span>
+        <span class="qsub" id="last-sleep-sub">הוסף</span>
+      </button>
+      <button class="quick-btn diaper" onclick="openModal('diaper')">
+        <div class="alert-dot" id="dot-diaper"></div>
+        <span class="qicon">🩲</span>
+        <span class="qlabel">חיתול</span>
+        <span class="qsub" id="last-diaper-sub">הוסף</span>
+      </button>
+    </div>
+
+    <!-- Summary -->
+    <div class="section-title">סיכום היום</div>
+    <div class="summary-grid">
+      <div class="summary-card feed">
+        <div class="summary-icon">🤱</div>
+        <div class="summary-num" id="sum-feed">0</div>
+        <div class="summary-label">האכלות</div>
+      </div>
+      <div class="summary-card sleep">
+        <div class="summary-icon">😴</div>
+        <div class="summary-num" id="sum-sleep">0</div>
+        <div class="summary-label">שעות שינה</div>
+      </div>
+      <div class="summary-card diaper">
+        <div class="summary-icon">🩲</div>
+        <div class="summary-num" id="sum-diaper">0</div>
+        <div class="summary-label">חיתולים</div>
+      </div>
+    </div>
+
+    <div class="section-title">פעילות אחרונה</div>
+    <div class="log-list" id="log-list"></div>
+  </div>
+
+  <!-- STATS TAB -->
+  <div class="tab-pane" id="tab-stats">
+    <div class="deco-strip">📊 ♡ סטטיסטיקות ♡ 📊</div>
+    <div class="chart-wrap"><div class="chart-title">🤱 האכלות — 7 ימים</div><div class="bar-chart" id="feed-chart"></div></div>
+    <div class="chart-wrap"><div class="chart-title">😴 שעות שינה — 7 ימים</div><div class="bar-chart" id="sleep-chart"></div></div>
+    <div class="chart-wrap"><div class="chart-title">🩲 חיתולים — 7 ימים</div><div class="bar-chart" id="diaper-chart"></div></div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div class="tab-pane" id="tab-history">
+    <div class="deco-strip">📋 ♡ היסטוריה ♡ 📋</div>
+    <div class="log-list" id="history-list"></div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div class="tab-pane" id="tab-settings">
+    <div class="deco-strip">⚙️ ♡ הגדרות ♡ ⚙️</div>
+
+    <!-- GENDER -->
+    <div class="section-title" style="margin-bottom:12px;">מין התינוק</div>
+    <div class="gender-selector" style="margin-bottom:24px;">
+      <button class="gender-btn girl active" id="btn-girl" onclick="setGender('girl')">
+        <span class="g-icon">👧</span> בת
+      </button>
+      <button class="gender-btn boy" id="btn-boy" onclick="setGender('boy')">
+        <span class="g-icon">👦</span> בן
+      </button>
+    </div>
+
+    <!-- BABY INFO -->
+    <div class="section-title" style="margin-bottom:12px;">פרטי התינוק</div>
+    <div class="settings-section">
+      <div class="settings-row">
+        <div><div class="settings-label">שם התינוק 🍼</div><div class="settings-sub">מוצג בכותרת</div></div>
+        <input type="text" id="baby-name-input" value="התינוק שלי" style="width:160px;text-align:right;" oninput="updateBabyName(this.value)">
+      </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="section-title" style="margin-bottom:12px;">התראות אימייל 📧</div>
+    <div class="settings-section">
+      <div class="settings-row">
+        <div><div class="settings-label">כתובת אימייל</div><div class="settings-sub">לקבלת התראות</div></div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+          <input type="email" id="alert-email" placeholder="you@email.com" style="width:200px;text-align:right;" oninput="saveAlertSettings()">
+          <span class="email-badge" id="email-badge" style="display:none;">✓ נשמר</span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">התראת האכלה 🍼</div>
+          <div class="settings-sub">אם לא האכיל אחרי X שעות</div>
+        </div>
+        <div class="settings-control">
+          <div class="toggle on" id="toggle-feed-alert" onclick="toggleAlert('feed')"></div>
+          <input type="number" class="hours-input" id="feed-alert-hours" value="3" min="1" max="12" oninput="saveAlertSettings()">
+          <span class="hours-label">שע'</span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-label">התראת חיתול 🩲</div>
+          <div class="settings-sub">אם לא החליף אחרי X שעות</div>
+        </div>
+        <div class="settings-control">
+          <div class="toggle on" id="toggle-diaper-alert" onclick="toggleAlert('diaper')"></div>
+          <input type="number" class="hours-input" id="diaper-alert-hours" value="4" min="1" max="12" oninput="saveAlertSettings()">
+          <span class="hours-label">שע'</span>
+        </div>
+      </div>
+      <div class="settings-row" style="background:#fffbf0;">
+        <div style="flex:1;">
+          <div class="settings-label" style="color:#7a5c00;">💡 הערה על התראות</div>
+          <div class="settings-sub">ההתראות מוצגות על המסך בזמן אמת. שליחת מייל דורשת שרת — ניתן לשלב עם Zapier או Make.com בחינם עם האימייל שהזנת.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAILY SUMMARY EMAIL -->
+    <div class="section-title" style="margin-bottom:12px;">סיכום יומי במייל 📬</div>
+    <div class="settings-section">
+      <div class="settings-row">
+        <div><div class="settings-label">שלח סיכום יומי</div><div class="settings-sub">מייל אוטומטי עם נתוני היום</div></div>
+        <div class="toggle on" id="toggle-daily-email" onclick="toggleDailyEmail()"></div>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-label">שעת שליחה</div><div class="settings-sub">מתי לקבל את הסיכום</div></div>
+        <input type="time" id="daily-email-time" value="20:00" style="width:120px;text-align:center;" oninput="saveDailyEmailSettings()">
+      </div>
+      <div class="settings-row" id="emailjs-setup-row">
+        <div style="flex:1;">
+          <div class="settings-label">🔧 חיבור Google Apps Script</div>
+          <div class="settings-sub">הדביקי את ה-URL שקיבלת מגוגל</div>
+        </div>
+        <button onclick="toggleGASPanel()" style="background:none;border:2px solid var(--accent1-mid);color:var(--accent1);padding:6px 14px;border-radius:10px;cursor:pointer;font-family:'Heebo',sans-serif;font-size:13px;font-weight:500;" id="gas-panel-btn">הגדר ▾</button>
+      </div>
+      <div id="emailjs-panel" class="" style="padding:0 20px 16px;">
+        <div style="background:#f0f9ff;border:1.5px solid #b3d4f5;border-radius:12px;padding:14px;margin-bottom:12px;">
+          <div style="font-size:13px;font-weight:600;color:#1a4a7a;margin-bottom:6px;">✅ הכנסי את ה-URL מגוגל</div>
+          <div style="font-size:12px;color:#3a6a9a;line-height:1.7;">ה-URL מתחיל ב־<code>https://script.google.com/macros/s/...</code><br>תמצאי אותו בחלונית שקיבלת אחרי הפריסה.</div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">כתובת Web App (URL)</div>
+          <input type="text" id="gas-url" placeholder="https://script.google.com/macros/s/..." oninput="saveDailyEmailSettings()">
+        </div>
+        <button onclick="testEmail()" style="width:100%;padding:12px;background:linear-gradient(135deg,var(--accent1),#ff6b8a);color:white;border:none;border-radius:10px;font-family:'Heebo',sans-serif;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px;">📧 שלח מייל בדיקה עכשיו</button>
+        <div id="ejs-status" style="margin-top:10px;font-size:13px;text-align:center;min-height:20px;"></div>
+      </div>
+    </div>
+
+    <!-- DANGER -->
+    <div class="settings-section">
+      <div class="settings-row">
+        <div><div class="settings-label">מחק את כל הנתונים</div><div class="settings-sub" style="color:#ff4d6d;">פעולה בלתי הפיכה</div></div>
+        <button onclick="clearAll()" style="background:none;border:2px solid #ffb3c6;color:#ff4d6d;padding:7px 16px;border-radius:10px;cursor:pointer;font-family:'Heebo',sans-serif;font-size:13px;font-weight:500;">מחק</button>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:20px;font-size:13px;color:var(--text-light);">🔒 כל הנתונים נשמרים על המכשיר שלך בלבד</div>
+    <div style="text-align:center;margin-top:8px;font-size:18px;letter-spacing:6px;color:var(--accent1-mid);">♡ ♡ ♡</div>
+  </div>
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+    <div class="nav-icon-wrap"><span class="nav-icon">🏠</span></div>
+    <span class="nav-label">בית</span>
+  </button>
+  <button class="nav-btn" id="nav-stats" onclick="switchTab('stats')">
+    <div class="nav-icon-wrap"><span class="nav-icon">📊</span></div>
+    <span class="nav-label">סטטיסטיקות</span>
+  </button>
+  <button class="nav-btn" id="nav-history" onclick="switchTab('history')">
+    <div class="nav-icon-wrap"><span class="nav-icon">📋</span></div>
+    <span class="nav-label">היסטוריה</span>
+  </button>
+  <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
+    <div class="nav-icon-wrap"><span class="nav-icon">⚙️</span></div>
+    <span class="nav-label">הגדרות</span>
+  </button>
+</nav>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-feed">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🤱 האכלה</div>
+    <div class="form-group">
+      <div class="form-label">סוג האכלה</div>
+      <div class="chip-row">
+        <div class="chip active" onclick="selectChip(this,'feed-type')">שד שמאל</div>
+        <div class="chip" onclick="selectChip(this,'feed-type')">שד ימין</div>
+        <div class="chip" onclick="selectChip(this,'feed-type')">בקבוק</div>
+        <div class="chip" onclick="selectChip(this,'feed-type')">שני שדיים</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">שעה</div><input type="time" id="feed-time"></div>
+      <div class="form-group"><div class="form-label">משך (דקות)</div><input type="number" id="feed-duration" placeholder="15" min="1" max="90"></div>
+    </div>
+    <div class="form-group"><div class="form-label">כמות מ"ל</div><input type="number" id="feed-amount" placeholder="לא חובה" min="0" max="300"></div>
+    <div class="btn-row">
+      <button class="btn-cancel" onclick="closeModal('feed')">ביטול</button>
+      <button class="btn-primary feed-btn" onclick="saveEntry('feed')">שמור 💕</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-sleep">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">😴 שינה</div>
+    <div class="form-group">
+      <div class="form-label">סוג שינה</div>
+      <div class="chip-row">
+        <div class="chip sleep-chip active" onclick="selectChip(this,'sleep-type')">שינת לילה</div>
+        <div class="chip sleep-chip" onclick="selectChip(this,'sleep-type')">תנומה</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><div class="form-label">התחלה</div><input type="time" id="sleep-start"></div>
+      <div class="form-group"><div class="form-label">סיום</div><input type="time" id="sleep-end"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-cancel" onclick="closeModal('sleep')">ביטול</button>
+      <button class="btn-primary timer-btn" onclick="startSleepTimer()">⏱ טיימר</button>
+      <button class="btn-primary sleep-btn" onclick="saveEntry('sleep')">שמור 💙</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-diaper">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🩲 חיתול</div>
+    <div class="form-group">
+      <div class="form-label">סוג</div>
+      <div class="chip-row">
+        <div class="chip diaper-chip active" onclick="selectChip(this,'diaper-type')">רטוב</div>
+        <div class="chip diaper-chip" onclick="selectChip(this,'diaper-type')">מלוכלך</div>
+        <div class="chip diaper-chip" onclick="selectChip(this,'diaper-type')">שניהם</div>
+      </div>
+    </div>
+    <div class="form-group"><div class="form-label">שעה</div><input type="time" id="diaper-time"></div>
+    <div class="btn-row">
+      <button class="btn-cancel" onclick="closeModal('diaper')">ביטול</button>
+      <button class="btn-primary diaper-btn" onclick="saveEntry('diaper')">שמור 💚</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let entries = JSON.parse(localStorage.getItem('baby-entries') || '[]');
+  let sleepTimer = null, sleepStartTime = null;
+  let alertDismissed = { feed: false, diaper: false };
+
+  // ── SETTINGS ──
+  let settings = JSON.parse(localStorage.getItem('baby-settings') || '{}');
+  settings = Object.assign({ gender:'girl', feedAlertHours:3, diaperAlertHours:4, feedAlertOn:true, diaperAlertOn:true, email:'' }, settings);
+
+  function saveSettings() {
+    settings.feedAlertHours = parseInt(document.getElementById('feed-alert-hours').value) || 3;
+    settings.diaperAlertHours = parseInt(document.getElementById('diaper-alert-hours').value) || 4;
+    settings.email = document.getElementById('alert-email').value.trim();
+    localStorage.setItem('baby-settings', JSON.stringify(settings));
+    const badge = document.getElementById('email-badge');
+    if (settings.email) { badge.style.display='inline-flex'; setTimeout(()=>badge.style.display='none', 2000); }
+  }
+  function saveAlertSettings() { saveSettings(); checkAlerts(); }
+
+  function toggleAlert(type) {
+    const toggle = document.getElementById('toggle-'+type+'-alert');
+    toggle.classList.toggle('on');
+    settings[type+'AlertOn'] = toggle.classList.contains('on');
+    localStorage.setItem('baby-settings', JSON.stringify(settings));
+    checkAlerts();
+  }
+
+  // ── GENDER ──
+  function setGender(g) {
+    settings.gender = g;
+    localStorage.setItem('baby-settings', JSON.stringify(settings));
+    applyGender(g);
+  }
+  function applyGender(g) {
+    document.body.classList.remove('girl','boy');
+    document.body.classList.add(g);
+    document.getElementById('baby-avatar').textContent = g==='girl' ? '👧' : '👦';
+    document.getElementById('btn-girl').classList.toggle('active', g==='girl');
+    document.getElementById('btn-boy').classList.toggle('active', g==='boy');
+    document.getElementById('deco-strip').textContent = g==='girl' ? '🌸 ♡ 🌙 ♡ ⭐ ♡ 🌸' : '🚀 ♡ ⭐ ♡ 🌊 ♡ 🚀';
+  }
+
+  // ── ALERTS ──
+  function checkAlerts() {
+    const now = Date.now();
+    const feedHours = (parseInt(document.getElementById('feed-alert-hours').value)||3);
+    const diaperHours = (parseInt(document.getElementById('diaper-alert-hours').value)||4);
+    const feedOn = document.getElementById('toggle-feed-alert').classList.contains('on');
+    const diaperOn = document.getElementById('toggle-diaper-alert').classList.contains('on');
+
+    const lastFeed = entries.find(e=>e.type==='feed');
+    const lastDiaper = entries.find(e=>e.type==='diaper');
+    const feedMinsAgo = lastFeed ? Math.floor((now - new Date(lastFeed.ts))/60000) : null;
+    const diaperMinsAgo = lastDiaper ? Math.floor((now - new Date(lastDiaper.ts))/60000) : null;
+
+    const feedAlert = document.getElementById('alert-feed');
+    const diaperAlert = document.getElementById('alert-diaper');
+    const dotFeed = document.getElementById('dot-feed');
+    const dotDiaper = document.getElementById('dot-diaper');
+
+    const showFeed = feedOn && !alertDismissed.feed && feedMinsAgo !== null && feedMinsAgo >= feedHours*60;
+    const showDiaper = diaperOn && !alertDismissed.diaper && diaperMinsAgo !== null && diaperMinsAgo >= diaperHours*60;
+
+    feedAlert.classList.toggle('show', showFeed);
+    diaperAlert.classList.toggle('show', showDiaper);
+    dotFeed.classList.toggle('show', showFeed);
+    dotDiaper.classList.toggle('show', showDiaper);
+
+    if (showFeed && feedMinsAgo !== null) {
+      const h = Math.floor(feedMinsAgo/60), m = feedMinsAgo%60;
+      document.getElementById('alert-feed-text').textContent = `לא האכלת כבר ${h>0?h+" שעות ":""}${m>0?m+" דקות":""}! זמן להאכלה 🍼`;
+    }
+    if (showDiaper && diaperMinsAgo !== null) {
+      const h = Math.floor(diaperMinsAgo/60), m = diaperMinsAgo%60;
+      document.getElementById('alert-diaper-text').textContent = `לא החלפת חיתול כבר ${h>0?h+" שעות ":""}${m>0?m+" דקות":""}! 🩲`;
+    }
+  }
+  function dismissAlert(type) {
+    alertDismissed[type] = true;
+    document.getElementById('alert-'+type).classList.remove('show');
+    document.getElementById('dot-'+type).classList.remove('show');
+    setTimeout(()=>{ alertDismissed[type]=false; checkAlerts(); }, 30*60*1000);
+  }
+
+  // ── CORE ──
+  function save() { localStorage.setItem('baby-entries', JSON.stringify(entries)); render(); }
+  function nowTime() { const d=new Date(); return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0'); }
+  function todayStr() { return new Date().toISOString().slice(0,10); }
+  function formatAgo(isoStr) {
+    const diff = Math.floor((Date.now()-new Date(isoStr))/60000);
+    if (diff<1) return 'עכשיו';
+    if (diff<60) return `לפני ${diff} דק'`;
+    return `לפני ${Math.floor(diff/60)} שע'`;
+  }
+
+  function switchTab(n) {
+    document.querySelectorAll('.tab-pane').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    document.getElementById('tab-'+n).classList.add('active');
+    document.getElementById('nav-'+n).classList.add('active');
+    if (n==='stats') renderCharts();
+    if (n==='history') renderHistory();
+  }
+
+  function openModal(t) {
+    const now=nowTime();
+    if (t==='feed') document.getElementById('feed-time').value=now;
+    if (t==='sleep') { document.getElementById('sleep-start').value=now; document.getElementById('sleep-end').value=''; }
+    if (t==='diaper') document.getElementById('diaper-time').value=now;
+    document.getElementById('modal-'+t).classList.add('show');
+  }
+  function closeModal(t) { document.getElementById('modal-'+t).classList.remove('show'); }
+  document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')}));
+
+  function selectChip(el,g) { el.closest('.chip-row').querySelectorAll('.chip').forEach(c=>c.classList.remove('active')); el.classList.add('active'); }
+  function getChip(g) { const r=document.querySelector(`[onclick*="${g}"]`); if(!r)return''; const a=r.closest('.chip-row').querySelector('.chip.active'); return a?a.textContent:''; }
+
+  function saveEntry(type) {
+    const id=Date.now();
+    let entry={ id, type, date:todayStr(), ts:new Date().toISOString() };
+    if (type==='feed') { entry.subtype=getChip('feed-type'); entry.time=document.getElementById('feed-time').value; entry.duration=document.getElementById('feed-duration').value; entry.amount=document.getElementById('feed-amount').value; }
+    else if (type==='sleep') {
+      entry.subtype=getChip('sleep-type'); entry.start=document.getElementById('sleep-start').value; entry.end=document.getElementById('sleep-end').value;
+      if (entry.start&&entry.end) { const [sh,sm]=entry.start.split(':').map(Number),[eh,em]=entry.end.split(':').map(Number); let mins=(eh*60+em)-(sh*60+sm); if(mins<0)mins+=1440; entry.durationMins=mins; }
+      entry.time=entry.start;
+    }
+    else if (type==='diaper') { entry.subtype=getChip('diaper-type'); entry.time=document.getElementById('diaper-time').value; }
+    entries.unshift(entry);
+    alertDismissed[type]=false;
+    closeModal(type);
+    save();
+  }
+
+  function startSleepTimer() {
+    sleepStartTime=new Date();
+    document.getElementById('timer-start-text').textContent='התחיל ב-'+nowTime();
+    document.getElementById('active-timer').classList.add('show');
+    closeModal('sleep');
+    sleepTimer=setInterval(()=>{
+      const diff=Math.floor((Date.now()-sleepStartTime)/1000);
+      const m=Math.floor(diff/60).toString().padStart(2,'0'), s=(diff%60).toString().padStart(2,'0');
+      document.getElementById('timer-display').textContent=m+':'+s;
+    },1000);
+  }
+  function stopSleep() {
+    clearInterval(sleepTimer);
+    const endTime=new Date();
+    const durationMins=Math.floor((endTime-sleepStartTime)/60000);
+    const start=sleepStartTime.getHours().toString().padStart(2,'0')+':'+sleepStartTime.getMinutes().toString().padStart(2,'0');
+    const end=endTime.getHours().toString().padStart(2,'0')+':'+endTime.getMinutes().toString().padStart(2,'0');
+    entries.unshift({id:Date.now(),type:'sleep',date:todayStr(),ts:sleepStartTime.toISOString(),subtype:'תנומה',start,end,durationMins,time:start});
+    document.getElementById('active-timer').classList.remove('show');
+    sleepStartTime=null; save();
+  }
+
+  function deleteEntry(id) { entries=entries.filter(e=>e.id!==id); save(); }
+
+  function entryIcon(t) { return t==='feed'?'🤱':t==='sleep'?'😴':'🩲'; }
+  function entryTitle(e) { if(e.type==='feed')return`האכלה — ${e.subtype}`; if(e.type==='sleep')return`שינה — ${e.subtype}`; return`חיתול — ${e.subtype}`; }
+  function entryDetail(e) {
+    if(e.type==='feed'){let d=e.time||''; if(e.duration)d+=` · ${e.duration} דק'`; if(e.amount)d+=` · ${e.amount} מ"ל`; return d;}
+    if(e.type==='sleep'){let d=e.start||''; if(e.end)d+=` – ${e.end}`; if(e.durationMins){const h=Math.floor(e.durationMins/60),m=e.durationMins%60;d+=` (${h>0?h+"שע' ":""}${m>0?m+"דק'":""})`;}return d;}
+    return e.time||'';
+  }
+
+  function makeLogItem(e) {
+    const div=document.createElement('div'); div.className='log-item '+e.type;
+    div.innerHTML=`<div class="log-dot ${e.type}">${entryIcon(e.type)}</div><div class="log-info"><div class="log-title">${entryTitle(e)}</div><div class="log-detail">${entryDetail(e)}</div></div><div class="log-time">${formatAgo(e.ts)}</div><button class="log-delete" onclick="deleteEntry(${e.id})" title="מחק">✕</button>`;
+    return div;
+  }
+
+  function render() {
+    const today=todayStr(), todayE=entries.filter(e=>e.date===today);
+    const feeds=todayE.filter(e=>e.type==='feed').length;
+    const sleepMins=todayE.filter(e=>e.type==='sleep').reduce((s,e)=>s+(e.durationMins||0),0);
+    const diapers=todayE.filter(e=>e.type==='diaper').length;
+    document.getElementById('sum-feed').textContent=feeds;
+    document.getElementById('sum-sleep').textContent=sleepMins>0?(sleepMins/60).toFixed(1):'0';
+    document.getElementById('sum-diaper').textContent=diapers;
+
+    const lf=entries.find(e=>e.type==='feed'), ls=entries.find(e=>e.type==='sleep'), ld=entries.find(e=>e.type==='diaper');
+    document.getElementById('last-feed-sub').textContent=lf?formatAgo(lf.ts):'הוסף';
+    document.getElementById('last-sleep-sub').textContent=ls?formatAgo(ls.ts):'הוסף';
+    document.getElementById('last-diaper-sub').textContent=ld?formatAgo(ld.ts):'הוסף';
+
+    const logList=document.getElementById('log-list'); logList.innerHTML='';
+    const recent=todayE.slice(0,8);
+    if(recent.length===0) { logList.innerHTML=`<div class="empty-state"><div class="empty-icon">🌙</div><div class="empty-msg">עוד לא נרשמה פעילות היום</div><div class="empty-sub">לחצי על אחד הכפתורים למעלה 💕</div></div>`; }
+    else { recent.forEach(e=>logList.appendChild(makeLogItem(e))); }
+
+    document.getElementById('last-updated-text').textContent='עודכן '+nowTime();
+    checkAlerts();
+  }
+
+  function renderHistory() {
+    const list=document.getElementById('history-list'); list.innerHTML='';
+    if(entries.length===0){list.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-msg">אין עדיין רשומות</div></div>`;return;}
+    entries.slice(0,50).forEach(e=>list.appendChild(makeLogItem(e)));
+  }
+
+  function renderCharts() {
+    const days=[],dayNames=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+    for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10));}
+    function buildChart(id,color,vals){
+      const el=document.getElementById(id);el.innerHTML='';
+      const mx=Math.max(...vals,1);
+      vals.forEach((v,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const col=document.createElement('div');col.className='bar-col';col.innerHTML=`<div class="bar-val">${v>0?v:''}</div><div class="bar" style="height:${Math.round((v/mx)*80)+4}px;background:${color};opacity:${i===6?1:0.45}"></div><div class="bar-label">${dayNames[d.getDay()]}</div>`;el.appendChild(col);});
+    }
+    buildChart('feed-chart','var(--accent1)',days.map(d=>entries.filter(e=>e.date===d&&e.type==='feed').length));
+    buildChart('sleep-chart','var(--blue)',days.map(d=>{const m=entries.filter(e=>e.date===d&&e.type==='sleep').reduce((s,e)=>s+(e.durationMins||0),0);return Math.round(m/60*10)/10;}));
+    buildChart('diaper-chart','var(--green)',days.map(d=>entries.filter(e=>e.date===d&&e.type==='diaper').length));
+  }
+
+  function updateBabyName(v) { document.getElementById('header-name').textContent=v||'התינוק שלי'; settings.name=v; localStorage.setItem('baby-settings',JSON.stringify(settings)); }
+  function clearAll() { if(confirm('למחוק את כל הנתונים?')){entries=[];localStorage.removeItem('baby-entries');render();} }
+
+  function toggleGASPanel() {
+    const panel = document.getElementById('emailjs-panel');
+    const btn = document.getElementById('gas-panel-btn');
+    const isOpen = panel.classList.contains('open');
+    if (isOpen) { panel.classList.remove('open'); btn.textContent = 'הגדר ▾'; }
+    else { panel.classList.add('open'); btn.textContent = 'סגור ▴'; }
+  }
+
+  // ── DAILY EMAIL ──
+  function toggleDailyEmail() {
+    const tog = document.getElementById('toggle-daily-email');
+    tog.classList.toggle('on');
+    settings.dailyEmailOn = tog.classList.contains('on');
+    localStorage.setItem('baby-settings', JSON.stringify(settings));
+  }
+
+  function saveDailyEmailSettings() {
+    settings.dailyEmailTime = document.getElementById('daily-email-time').value;
+    settings.gasUrl = document.getElementById('gas-url').value.trim();
+    localStorage.setItem('baby-settings', JSON.stringify(settings));
+  }
+
+  function buildSummaryText(dateStr) {
+    const d = dateStr || todayStr();
+    const dayEntries = entries.filter(e => e.date === d);
+    const babyName = settings.name || 'התינוק';
+    const dateLabel = new Date(d).toLocaleDateString('he-IL', { weekday:'long', day:'numeric', month:'long' });
+
+    const feeds = dayEntries.filter(e => e.type === 'feed');
+    const sleeps = dayEntries.filter(e => e.type === 'sleep');
+    const diapers = dayEntries.filter(e => e.type === 'diaper');
+    const totalSleepMins = sleeps.reduce((s, e) => s + (e.durationMins || 0), 0);
+    const sleepH = Math.floor(totalSleepMins / 60), sleepM = totalSleepMins % 60;
+
+    let txt = `🍼 סיכום יומי של ${babyName} — ${dateLabel}\n`;
+    txt += `${'─'.repeat(40)}\n\n`;
+    txt += `🤱 האכלות: ${feeds.length} פעמים\n`;
+    feeds.forEach(f => {
+      txt += `   • ${f.time||''} — ${f.subtype||''}`;
+      if (f.duration) txt += ` · ${f.duration} דק'`;
+      if (f.amount) txt += ` · ${f.amount} מ"ל`;
+      txt += '\n';
+    });
+    txt += `\n😴 שינה: ${sleepH>0?sleepH+" שע'":''} ${sleepM>0?sleepM+" דק'":''} (${sleeps.length} פעמים)\n`;
+    sleeps.forEach(s => {
+      txt += `   • ${s.start||''} – ${s.end||''}`;
+      if (s.durationMins) { const h=Math.floor(s.durationMins/60),m=s.durationMins%60; txt+=` (${h>0?h+"שע' ":""}${m>0?m+"דק'":""})`; }
+      txt += '\n';
+    });
+    txt += `\n🩲 חיתולים: ${diapers.length} פעמים\n`;
+    diapers.forEach(d => { txt += `   • ${d.time||''} — ${d.subtype||''}\n`; });
+    txt += `\n${'─'.repeat(40)}\n`;
+    txt += `נשלח מאפליקציית מעקב התינוק 💕`;
+    return txt;
+  }
+
+  function sendViaGAS(email, subject, body, statusEl) {
+    const url = settings.gasUrl || document.getElementById('gas-url').value.trim();
+    if (!url) { if(statusEl) statusEl.innerHTML='<span style="color:#d04040;">❌ הדביקי את ה-URL של Google Apps Script</span>'; return Promise.reject(); }
+    if (!email) { if(statusEl) statusEl.innerHTML='<span style="color:#d04040;">❌ הזיני כתובת אימייל בהגדרות</span>'; return Promise.reject(); }
+
+    const params = new URLSearchParams();
+    params.append('email', email);
+    params.append('subject', subject);
+    params.append('body', body);
+    const fullUrl = url + '?' + params.toString();
+
+    return fetch(fullUrl, { method: 'GET', mode: 'no-cors' })
+      .then(() => {
+        if(statusEl) statusEl.innerHTML='<span style="color:var(--green);">✅ המייל נשלח! בדקי את תיבת הדואר שלך 📬</span>';
+        settings.lastDailyEmailSent = todayStr();
+        localStorage.setItem('baby-settings', JSON.stringify(settings));
+      })
+      .catch(err => {
+        if(statusEl) statusEl.innerHTML=`<span style="color:#d04040;">❌ שגיאה: ${err.message||'בדקי את ה-URL'}</span>`;
+        throw err;
+      });
+  }
+
+  function testEmail() {
+    saveDailyEmailSettings();
+    const statusEl = document.getElementById('ejs-status');
+    statusEl.innerHTML = '<span style="color:var(--blue);">⏳ שולח...</span>';
+    const summary = buildSummaryText(todayStr());
+    const babyName = settings.name || 'התינוק';
+    sendViaGAS(settings.email, `סיכום יומי — ${babyName}`, summary, statusEl);
+  }
+
+  function checkDailyEmailSchedule() {
+    if (!settings.dailyEmailOn) return;
+    const now = new Date();
+    const currentTime = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+    const scheduledTime = settings.dailyEmailTime || '20:00';
+    const todayKey = todayStr();
+    if (currentTime === scheduledTime && settings.lastDailyEmailSent !== todayKey) {
+      const summary = buildSummaryText(todayKey);
+      const babyName = settings.name || 'התינוק';
+      sendViaGAS(settings.email, `סיכום יומי — ${babyName}`, summary, null).then(() => {
+        settings.lastDailyEmailSent = todayKey;
+        localStorage.setItem('baby-settings', JSON.stringify(settings));
+      }).catch(()=>{});
+    }
+  }
+
+  // ── INIT ──
+  applyGender(settings.gender||'girl');
+  if(settings.name){document.getElementById('header-name').textContent=settings.name;document.getElementById('baby-name-input').value=settings.name;}
+  document.getElementById('feed-alert-hours').value=settings.feedAlertHours||3;
+  document.getElementById('diaper-alert-hours').value=settings.diaperAlertHours||4;
+  document.getElementById('alert-email').value=settings.email||'';
+  if(!settings.feedAlertOn) document.getElementById('toggle-feed-alert').classList.remove('on');
+  if(!settings.diaperAlertOn) document.getElementById('toggle-diaper-alert').classList.remove('on');
+  // daily email init
+  if(settings.dailyEmailTime) document.getElementById('daily-email-time').value=settings.dailyEmailTime;
+  if(settings.gasUrl) document.getElementById('gas-url').value=settings.gasUrl;
+  if(settings.dailyEmailOn===false) document.getElementById('toggle-daily-email').classList.remove('on');
+  const sn=localStorage.getItem('baby-name'); if(sn){document.getElementById('header-name').textContent=sn;document.getElementById('baby-name-input').value=sn;}
+  render();
+  setInterval(()=>{if(document.getElementById('tab-home').classList.contains('active'))render();},60000);
+  // check daily email every minute
+  setInterval(checkDailyEmailSchedule, 60000);
+</script>
+</body>
+</html>
